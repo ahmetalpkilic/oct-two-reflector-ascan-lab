@@ -7,3 +7,4 @@ export MPLCONFIGDIR="$PWD/.venv/mplconfig"
 .venv/bin/python -m unittest -v
 .venv/bin/python lab.py "$@"
 .venv/bin/python calibration.py
+.venv/bin/python bandwidth.py

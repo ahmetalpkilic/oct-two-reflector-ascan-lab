@@ -57,3 +57,17 @@ Reviewed [OCTproZ revision 3984974f](https://github.com/spectralcode/OCTproZ/com
 Run `sh run_demo.sh` or, after setup, `.venv/bin/python calibration.py`. Dotted lines mark the simulated truth. The corrected gap is **244.56 µm**. In this example resampling narrows the peaks while leaving their brightest bins unchanged.
 
 **Calibration assumption.** Pixel wavelength is linear from 900 to 800 nm. Two ideal reference lines therefore determine the full wavelength map independently of the sample. Convert each pixel with *k* = 2π/λ, interpolate its background-subtracted signal onto equal *k* steps, then use the same FFT as in Experiment 1. A real nonlinear wavelength map needs additional calibration lines and a check at held-out wavelengths.
+
+## Experiment 3 · How wide a source for a 10 µm gap?
+
+**PhD student:** How much bandwidth separates two equally reflective surfaces 10 µm apart?
+
+**Professor:** At 850 nm, a broader spectrum makes each depth peak narrower. In this simulation, 37 nm is the first bandwidth tested that puts the valley at least 20% below both peaks.
+
+![A-scans at four bandwidths and valley depth across a bandwidth sweep](bandwidth.png)
+
+Run `sh run_demo.sh` or, after setup, `.venv/bin/python bandwidth.py`. The sweep uses 1 nm steps. At 20 nm the surfaces merge. At 36 nm the dip is 19.93%, and at 37 nm it reaches 23.33%.
+
+**Design check.** For a Gaussian source intensity spectrum of wavenumber width Δk (full width at half maximum), its Fourier magnitude at round-trip displacement 2z is proportional to exp[−(Δk z)²/(4 ln 2)]. The single-surface amplitude peak therefore has width 4 ln 2/Δk, approximately 0.44 λ₀²/Δλ in air. The two-surface decision uses the measured valley.
+
+**Assumptions.** Surfaces at 180 and 190 µm have equal field amplitudes and aligned phases at the center wavelength. The camera samples 2048 evenly spaced wavenumbers. Noise, dispersion and spectral calibration errors are zero. Zero padding interpolates the depth profile. Relative phase, noise and unequal returns can change the bandwidth needed in an instrument.
