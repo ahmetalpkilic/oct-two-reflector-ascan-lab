@@ -1,0 +1,14 @@
+{
+  "Uncorrected": {
+    "lateral_amplitude_fwhm_um": 17.808904534996877,
+    "feature_separation_um": 17.0,
+    "valley_dip": 0.4015953181871591,
+    "isolated_axial_fwhm_um": 9.421369664766786
+  },
+  "Ideal correction": {
+    "lateral_amplitude_fwhm_um": 5.633278215264253,
+    "feature_separation_um": 12.0,
+    "valley_dip": 0.9140682668268234,
+    "isolated_axial_fwhm_um": 9.421369664763574
+  }
+}

@@ -71,3 +71,47 @@ Run `sh run_demo.sh` or, after setup, `.venv/bin/python bandwidth.py`. The sweep
 **Design check.** For a Gaussian source intensity spectrum of wavenumber width Δk (full width at half maximum), its Fourier magnitude at round-trip displacement 2z is proportional to exp[−(Δk z)²/(4 ln 2)]. The single-surface amplitude peak therefore has width 4 ln 2/Δk, approximately 0.44 λ₀²/Δλ in air. The two-surface decision uses the measured valley.
 
 **Assumptions.** Surfaces at 180 and 190 µm have equal field amplitudes and aligned phases at the center wavelength. The camera samples 2048 evenly spaced wavenumbers. Noise, dispersion and spectral calibration errors are zero. Zero padding interpolates the depth profile. Relative phase, noise and unequal returns can change the bandwidth needed in an instrument.
+
+## Experiment 4 · Separate nearby features on the lower surface
+
+**Practical question:** Can a scanning probe distinguish two small reflective sites 12 µm apart on the lower interface of the same 245 µm air gap? This is a controlled lateral-resolution target for the assembly inspection case, not a claim that every lens has such features.
+
+**Predict first:** Will correcting a defocused pupil narrow the depth peaks, the lateral spot, or both?
+
+**PhD student:** If OCT already resolves the two surfaces in depth, why can two marks on one surface merge?
+
+**Professor:** Depth comes from spectral fringe frequency. Sideways position comes from where the focused beam lands. A blurred beam mixes nearby marks even when the depth ruler is correct. Correcting the pupil sharpens the sideways measurement; it does not add source bandwidth.
+
+![Common-scale B-scans, point responses and lateral feature profiles; cyan marks and dotted lines show ground truth](lateral.png)
+
+**30–60 minutes.** Prerequisites: experiments 1–3, complex amplitudes and Fourier transforms. Objectives: derive a pupil-to-spot scale, measure a lateral amplitude FWHM, and distinguish feature separation from axial coherence resolution. After initial setup with `sh run_demo.sh`, independently run `.venv/bin/python lateral.py`. Change one knob with `.venv/bin/python lateral.py --defocus 1`; restore the default before comparing the checked-in figure. Results are saved in `lateral_results.json`.
+
+| Optical design | Sensor acquisition | Signal processing | Mathematical validation |
+|---|---|---|---|
+| Gaussian pupil; quadratic phase coefficient β | One 1024-pixel spectrum per 0.25 µm lateral step, 321 positions | Background subtraction, Hann taper, depth FFT; slice at 425 µm | Analytic spot FWHM; measured feature separation and valley dip |
+
+**Derivation and conventions.** Let spatial frequency *f* have units cycles/µm, λ₀ = 0.850 µm and σNA = 0.04 be the Gaussian pupil's angular-amplitude scale (not a hard aperture NA). Set *u* = λ₀f/σNA and pupil *P* = exp(−u²/2) exp(iβu²/2). The one-way field is *h* = inverse Fourier transform of *P*. A reciprocal confocal point scatterer has complex return proportional to *h²*. Its magnitude is |h|², giving lateral **amplitude FWHM = λ₀√[ln(2)(1+β²)]/(πσNA)**. This convention differs from the width of detected OCT intensity |h²|². Ideal correction applies the exact opposite phase, setting β to zero while preserving pupil amplitude and input power.
+
+**Annotated core code.** `pupil_response` performs the pupil FFT with a fixed ideal-peak normalization; aberrated signal loss stays visible. `scan` translates that complex response to two sites at x = ±6 µm on the 425 µm interface and adds the uniform 180 µm interface. It sums fields before squaring into camera counts, retaining sample-sample interference. `measure` requires local maxima within ±3 µm of both known target positions; a missing pair receives zero dip and null separation. This truth-assisted acceptance test is not a blind feature detector. Pass requires a valley at least 20% below the weaker peak AND separation within 0.5 µm of the 12 µm truth. The positional requirement matters: coherent interference can produce misleading dips.
+
+**Expected results.** At β = 3, the lateral amplitude FWHM is **17.81 µm**, versus **5.63 µm** after ideal correction. The uncorrected profile has a spurious central peak plus two side lobes. Selecting the side lobes near the expected sites gives a 40.16% dip but reports **17.0 µm** separation: a false apparent resolution. Correction reports **12.0 µm**, with a 91.41% dip. The isolated axial FWHM stays **9.42 µm** in both cases. A valley alone is insufficient evidence of accurate feature recovery.
+
+**Sampling and limitations.** The pupil uses 2048 Fourier samples with 0.25 µm image spacing (512 µm periodic extent); only the central ±40 µm is scanned. The spectral camera and 1000-count reference scale are inherited from experiment 1: uniform k spanning 800–900 nm. This experiment sets read and shot noise to zero; no saturation, finite pixel integration, timing, dispersion, or wavelength calibration error. A 1-D scalar, separable, center-wavelength pupil is held fixed over wavelength and depth; this omits chromatic aberration and depth of focus. Both sites have equal phase and amplitude; coherent cancellation can affect other targets. The uniform upper surface is an ideal calibration reference. A real AO system needs wavefront estimation, finite actuators and feedback; none is simulated. Correction here is a known-pupil optical upper bound, not a demonstrated reconstruction algorithm or instrument accuracy.
+
+**Exercises**
+
+1. Predict the FWHM ratio for β = 1 versus β = 0, then measure it in µm.
+2. With β = 3, explain why brighter exposure alone cannot restore the ideal spot width.
+3. Reduce site separation to 8 µm in `FEATURES`. Does the 20% criterion still pass after correction?
+4. Explain why zero padding or denser scan steps do not remove pupil aberration.
+5. Propose a real target and a held-out measurement to test the assumed pupil correction.
+
+**Reading and attribution.** [OCT principles](https://www.ncbi.nlm.nih.gov/books/NBK554044/) explains axial versus lateral resolution. Reviewed active optical propagation project [prysm at 5008f47803af6ff69eed474fca049456076e4a7d](https://github.com/brandondube/prysm/commit/5008f47803af6ff69eed474fca049456076e4a7d) (commit dated July 26, 2026); inspected its [MIT license](https://github.com/brandondube/prysm/blob/5008f47803af6ff69eed474fca049456076e4a7d/LICENSE.md) on Dec 10, 2026. No upstream code or data copied. The original OCTproZ review above remains the spectral-processing reference.
+
+## Weekly case milestones
+
+Case start: **Dec 10, 2026, America/Los_Angeles**. One repository for Dec 10–16; these four independently runnable experiments form the bounded OCT series. Early repeated runs completed the experimental sequence on the first local day. Remaining daily work should validate sensitivity and consolidate this case, rather than start another application early. Weekly figure-led synthesis is due **Dec 16**, with results, best-supported approach, limitations and a professor answer; it is not yet released.
+
+Failure mechanisms explored: wrong k scale, nonuniform k sampling, insufficient bandwidth, and lateral pupil aberration. Candidate remedies: wavelength calibration, k-linearization, a broader source and ideal pupil correction. Primary acceptance remains recovery of the 245 µm gap within one native 3.60 µm depth bin; the 10 µm bandwidth stress test and 12 µm lateral target are explicit variations of the layered sample.
+
+After this weekly case: phase-shifting step-height metrology (2–4 lessons, quantify phase-step miscalibration); then AR/VR pupil position and eyebox (2–4 lessons, visibility map); then a diffractive classifier versus a digital baseline under noise and alignment errors (2–4 lessons). Prior interferometry and vision projects are prerequisites. This bounded weekly curriculum supersedes older next-topic plans.
