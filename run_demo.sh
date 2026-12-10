@@ -6,3 +6,4 @@ python3 -m venv .venv
 export MPLCONFIGDIR="$PWD/.venv/mplconfig"
 .venv/bin/python -m unittest -v
 .venv/bin/python lab.py "$@"
+.venv/bin/python calibration.py

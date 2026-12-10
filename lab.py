@@ -20,7 +20,11 @@ def camera(depths, noise=3):
 def reconstruct(signal, dk):
     # Subtract the separately known reference spectrum. Residual sample DC
     # and sample-sample interference are retained in the transform.
-    magnitude = abs(np.fft.rfft((signal-1000*SOURCE)*np.hanning(N)))
+    return depth_profile(signal - 1000*SOURCE, dk)
+
+
+def depth_profile(fringes, dk):
+    magnitude = abs(np.fft.rfft(fringes*np.hanning(N)))
     depth = np.pi*np.fft.rfftfreq(N, d=dk)
     candidates = np.flatnonzero((magnitude[1:-1] > magnitude[:-2]) &
                                 (magnitude[1:-1] > magnitude[2:])) + 1

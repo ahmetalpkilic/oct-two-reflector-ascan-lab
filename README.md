@@ -45,3 +45,15 @@ Next lab: what changes when the camera pixels are equally spaced in wavelength?
 **Reading and credit.** The [OCTproZ processing guide](https://spectralcode.github.io/OCTproZ/site/processing.html) shows how a full instrument handles background removal, windowing and Fourier reconstruction. OCTproZ uses GPLv3 (DevKit MIT). All teaching code and figures here are original, with synthetic data.
 
 Reviewed [OCTproZ revision 3984974f](https://github.com/spectralcode/OCTproZ/commit/3984974f089a73233e7d10338aa92c8e1acb96de) dated 2026-03-21.
+
+## Experiment 2 · Calibrate the spectrometer
+
+**PhD student:** Why does a 245 µm air gap read 232.92 µm?
+
+**Professor:** The assumed wavenumber span is 5% too wide, so the depth ruler reads short. Two known wavelengths set its scale. Resampling at equal wavenumber intervals also sharpens the surface peaks.
+
+![Same camera exposure processed with three calibrations](calibration.png)
+
+Run `sh run_demo.sh` or, after setup, `.venv/bin/python calibration.py`. Dotted lines mark the simulated truth. The corrected gap is **244.56 µm**. In this example resampling narrows the peaks while leaving their brightest bins unchanged.
+
+**Calibration assumption.** Pixel wavelength is linear from 900 to 800 nm. Two ideal reference lines therefore determine the full wavelength map independently of the sample. Convert each pixel with *k* = 2π/λ, interpolate its background-subtracted signal onto equal *k* steps, then use the same FFT as in Experiment 1. A real nonlinear wavelength map needs additional calibration lines and a check at held-out wavelengths.
