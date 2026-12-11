@@ -9,3 +9,4 @@ export MPLCONFIGDIR="$PWD/.venv/mplconfig"
 .venv/bin/python calibration.py
 .venv/bin/python bandwidth.py
 .venv/bin/python lateral.py
+.venv/bin/python phase_sensitivity.py

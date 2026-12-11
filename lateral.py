@@ -33,10 +33,11 @@ def fwhm(x, y):
     return float(r-l)
 
 
-def scan(defocus):
+def scan(defocus, relative_phase=0.):
     response = pupil_response(defocus)
     # Two localized weak returns on the existing 425 µm interface.
-    weights = sum(np.roll(response, int(position/DX)) for position in FEATURES)
+    weights = sum(np.exp(1j*relative_phase*j)*np.roll(response, int(position/DX))
+                  for j, position in enumerate(FEATURES))
     roi = abs(X) <= 40
     x, weights = X[roi], weights[roi]
     field = (1 + .12*np.exp(2j*K[None,:]*180) +
@@ -48,8 +49,8 @@ def scan(defocus):
     return x, z, bscan
 
 
-def measure(defocus):
-    x,z,b = scan(defocus)
+def measure(defocus, relative_phase=0.):
+    x,z,b = scan(defocus, relative_phase)
     line = b[np.argmin(abs(z-425))]
     # Require two distinct local maxima within ±3 µm of the targets.
     peaks = np.flatnonzero((line[1:-1]>line[:-2]) & (line[1:-1]>=line[2:]))+1

@@ -115,3 +115,34 @@ Case start: **Dec 10, 2026, America/Los_Angeles**. One repository for Dec 10–1
 Failure mechanisms explored: wrong k scale, nonuniform k sampling, insufficient bandwidth, and lateral pupil aberration. Candidate remedies: wavelength calibration, k-linearization, a broader source and ideal pupil correction. Primary acceptance remains recovery of the 245 µm gap within one native 3.60 µm depth bin; the 10 µm bandwidth stress test and 12 µm lateral target are explicit variations of the layered sample.
 
 After this weekly case: phase-shifting step-height metrology (2–4 lessons, quantify phase-step miscalibration); then AR/VR pupil position and eyebox (2–4 lessons, visibility map); then a diffractive classifier versus a digital baseline under noise and alignment errors (2–4 lessons). Prior interferometry and vision projects are prerequisites. This bounded weekly curriculum supersedes older next-topic plans.
+
+## Lab 4 sensitivity update · Does relative phase fool the separation test?
+
+**Predict first:** If the two returns oppose each other in phase, does a darker valley prove that the beam became narrower?
+
+**PhD student:** Can the same two sites look more separated without changing the optics?
+
+**Professor:** Yes. Waves can cancel between the sites, making a deep valley. The beam width has not changed. Check the recovered positions against known marks as well as checking the valley.
+
+![Phase-dependent profiles with true positions, recovered separation and valley thresholds](phase_sensitivity.png)
+
+This is a sensitivity exercise within lab 4, using the same surfaces and target. After setup, run `.venv/bin/python phase_sensitivity.py`; `sh run_demo.sh` also includes it. Allow 30 minutes with the exercises. Objective: distinguish interference contrast from reliable position recovery. Prerequisites and all camera parameters are those of lab 4.
+
+| Optical design | Sensor acquisition | Signal processing | Mathematical validation |
+|---|---|---|---|
+| Fixed pupil, vary relative return phase φ | Same noiseless 1024-pixel spectra and 0.25 µm scan | Sum complex returns before camera intensity and FFT | Periodicity, midpoint cancellation, truth-assisted separation |
+
+**One knob:** phase φ of the right-hand site's scattering amplitude, in radians. In `phase_sensitivity.py`, change the displayed phase values or sweep spacing; keep the sample positions and pupil fixed. For complex point responses a and b, the returned field is a + exp(iφ)b and its squared magnitude is |a|² + |b|² + 2 Re[a* b exp(iφ)]. At the midpoint of this symmetric target a = b, so φ = π cancels the lower-surface return. This is a constant scattering phase, not a physical depth shift: a depth shift would change phase with k.
+
+**Core code:** `scan(beta, relative_phase)` multiplies only the right site's complex response by exp(iφ) before constructing the interferogram. The default φ = 0 preserves the original lab. `accepted` requires both the 20% valley and 12 ± 0.5 µm separation criteria. The sweep includes 0–360° in 10° steps; 360° is the repeated endpoint and is excluded from pass counts. Missing pairs are recorded as null separation and zero dip, not as measured zero separation. The figure normalizes each displayed profile independently; it compares shape, not photon throughput.
+
+**Expected results:** Ideal correction passes at all 36 distinct sampled phases; uncorrected passes at 0 of 36. This is a deterministic grid count, not a probability estimate.
+
+**Validation and limits:** Tests verify 2π periodicity through the full camera/FFT chain, near-zero lower-surface midpoint signal at π, and corrected feature recovery across a phase grid. The spot remains 17.81 µm wide uncorrected and 5.63 µm corrected regardless of target phase. These finite phase sweeps do not establish a guarantee over every phase, noise level or target. Equal reflectivity, known target positions, noiseless acquisition, fixed scalar pupil and perfect correction remain assumptions. The result is simulated recovery, not instrument accuracy. Original code; the same pinned prysm/MIT and OCTproZ reviews above apply, with no additional upstream code imported.
+
+**Exercises**
+
+1. Compare φ = 0 and π: measure separation in µm and valley dip in percent; explain why they measure different properties.
+2. Halve the phase step to 5°. Does the pass count proportion change? Exclude the repeated endpoint.
+3. Keep the pupil fixed and derive why relative phase cannot change its isolated point-response FWHM.
+4. Explain why unequal return amplitudes prevent exact midpoint cancellation at π.
