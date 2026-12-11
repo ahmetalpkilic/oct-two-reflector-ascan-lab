@@ -10,3 +10,5 @@ export MPLCONFIGDIR="$PWD/.venv/mplconfig"
 .venv/bin/python bandwidth.py
 .venv/bin/python lateral.py
 .venv/bin/python phase_sensitivity.py
+
+.venv/bin/python noise_sensitivity.py

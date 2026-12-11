@@ -1,0 +1,58 @@
+[
+  {
+    "noise_sd_counts": 0,
+    "trials": 200,
+    "assignment_failures": 0,
+    "gap_failures": 0,
+    "accepted": 200,
+    "assigned_gap_rmse_um": 0.43906250010184067
+  },
+  {
+    "noise_sd_counts": 3,
+    "trials": 200,
+    "assignment_failures": 0,
+    "gap_failures": 0,
+    "accepted": 200,
+    "assigned_gap_rmse_um": 0.43906250010184067
+  },
+  {
+    "noise_sd_counts": 30,
+    "trials": 200,
+    "assignment_failures": 0,
+    "gap_failures": 0,
+    "accepted": 200,
+    "assigned_gap_rmse_um": 0.43906250010184067
+  },
+  {
+    "noise_sd_counts": 100,
+    "trials": 200,
+    "assignment_failures": 0,
+    "gap_failures": 0,
+    "accepted": 200,
+    "assigned_gap_rmse_um": 0.43906250010184067
+  },
+  {
+    "noise_sd_counts": 300,
+    "trials": 200,
+    "assignment_failures": 0,
+    "gap_failures": 0,
+    "accepted": 200,
+    "assigned_gap_rmse_um": 0.764092507278344
+  },
+  {
+    "noise_sd_counts": 600,
+    "trials": 200,
+    "assignment_failures": 100,
+    "gap_failures": 103,
+    "accepted": 97,
+    "assigned_gap_rmse_um": 1.5289123758291352
+  },
+  {
+    "noise_sd_counts": 1000,
+    "trials": 200,
+    "assignment_failures": 191,
+    "gap_failures": 189,
+    "accepted": 9,
+    "assigned_gap_rmse_um": 1.5379660791347638
+  }
+]

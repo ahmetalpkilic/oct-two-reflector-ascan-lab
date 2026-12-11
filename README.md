@@ -146,3 +146,36 @@ This is a sensitivity exercise within lab 4, using the same surfaces and target.
 2. Halve the phase step to 5°. Does the pass count proportion change? Exclude the repeated endpoint.
 3. Keep the pupil fixed and derive why relative phase cannot change its isolated point-response FWHM.
 4. Explain why unequal return amplitudes prevent exact midpoint cancellation at π.
+
+## Daily validation · Can noise select the wrong interfaces?
+
+**Predict:** Does a plausible gap guarantee that the correct two surfaces were found?
+
+![Noise sweep with true surface depths and air gap](noise_sensitivity.png)
+
+**PhD student:** Why count assignment failures separately from gap errors?
+
+**Professor:** Two wrong positions can accidentally have the right separation. Check both positions against known surfaces in a simulation. On an instrument, a calibrated spacer and interface-order checks must supply that independent evidence.
+
+Run `.venv/bin/python noise_sensitivity.py` after setup, or `sh run_demo.sh` for the complete case. This 30-minute extension uses the original layered sample and detector; change only the read-noise SD in counts. Prerequisites: lab 1 and RMS error. Objective: distinguish precision among successful detections from failure to identify the surfaces.
+
+| Optical design | Sensor acquisition | Processing | Validation |
+|---|---|---|---|
+| Fixed 180/425 µm surfaces and reference | 1024 pixels; independent Gaussian read noise | Original strongest-two-peaks FFT rule | Count wrong assignments and gap failures separately |
+
+For pixel j, I_j = I_clean,j + ε_j, with independent ε_j of mean zero and SD σ counts. After taper w_j, the noise Fourier coefficient has expected squared magnitude σ² Σ_j w_j². Coherent fringe amplitude grows with the number of illuminated pixels, while noise amplitude grows with its square root; eventually random peaks beat the weak surface. This expectation does not specify the probability of selecting the correct peak.
+
+The annotated acquisition loop in `noise_sensitivity.py` uses seed 20261211 and 200 exposures per level. Identical standardized noise realizations are reused across levels for paired comparisons. Assignment passes only if both sorted depths are within one native bin (3.60 µm) of truth. Gap passes if its absolute error is within one bin of 245 µm. Acceptance requires both. Conditional RMSE includes only correctly assigned exposures and must be read alongside the failure count.
+
+**Results:** 0–300 counts SD: 200/200 accepted at each tested level. At 600 counts: 100 assignment failures, 103 gap failures and 97 accepted. At 1000 counts: 191 assignment failures, 189 gap failures and 9 accepted. Conditional gap RMSE is 0.439 µm without noise and 1.529 µm at 600 counts. These finite Monte Carlo counts are not exact failure probabilities or instrument accuracy specifications.
+
+**Design decision:** Retain independent assignment validation; a gap-only tolerance can pass the wrong interfaces. The experiment brackets detector failure for this signal level, not a universal camera-noise limit. No shot noise, clipping, quantization, saturation, pixel integration, uncertain background or wavelength calibration is modeled; high-noise negative counts represent idealized signed readout. No upstream code added; existing pinned OCTproZ/prysm attribution applies.
+
+**Exercises**
+
+1. Add 450 counts SD and measure acceptance and conditional RMSE.
+2. Repeat with another seed: how stable are the failure fractions?
+3. Explain why conditional RMSE can look good when most assignments fail.
+4. Propose a calibration-target check that could reject a plausible but incorrect gap.
+
+Weekly synthesis remains due December 16, 2026; this is a daily validation, not a new application.
