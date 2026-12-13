@@ -208,3 +208,34 @@ Let ε be the fractional assumed k-step error and g the true gap. Since z = πm/
 4. Explain why bin locking can produce zero sample SD despite nonzero uncertainty.
 
 **Limits and provenance:** Same synthetic sample, exact background, ideal uniform-k sampling and original code as lab 1; existing pinned OCTproZ/prysm attribution applies. No new external implementation. No shot noise, wavelength-dependent calibration residuals, drift model, or peak interpolation. The truth-assisted tolerance is an educational validation criterion, not instrument certification. This is a daily validation within the Dec 10–16 case; the weekly synthesis is due Dec 16.
+
+## Daily validation · Can a repeatable ruler be wrong?
+
+**Predict:** Will averaging 200 exposures remove a shared 2% wavenumber calibration error?
+
+![Air-gap bias versus shared calibration error, with 245 µm ground truth](scale_uncertainty.png)
+
+**PhD student:** All repeated gaps agree. Why does the spacer still fail tolerance?
+
+**Professor:** Repetition tests consistency. If the ruler is stretched, every measurement shares the same mistake. Check the ruler against an independent known spacer.
+
+Run `.venv/bin/python scale_uncertainty.py` after setup, or `sh run_demo.sh`. Allow 30 minutes including exercises. Objective: separate repeatability from calibration bias. Prerequisites: lab 1, FFT depth mapping and standard deviation. One knob: assumed wavenumber-step error, in percent; keep the physical 180/425 µm surfaces fixed.
+
+| Optical design | Sensor acquisition | Processing | Validation |
+|---|---|---|---|
+| Same 245 µm air gap | Original 1024 pixels, 30-count Gaussian read-noise SD | Change assumed k spacing only | Compare mean bias and repeatability against independent truth |
+
+Let e be fractional scale error and Δk the true wavenumber spacing (rad/µm). The processor assumes Δk′=(1+e)Δk. Since FFT depth z_m=πm/(NΔk), the same peak index m maps to z′=z/(1+e). Thus the continuous-depth gap prediction is g′=245/(1+e) µm; for small e, bias is approximately −245e µm. The actual bin-based estimator also retains its original −0.439 µm quantization error. The plotted shaded tolerance stays fixed at the nominal 3.596 µm bin; a wrong calibration must not redefine acceptance.
+
+The annotated `evaluate` loop holds one calibration fixed over 200 independently noisy exposures. Seed 20261213 reuses standardized noise across scale settings. Results: at 0%, gap 244.561 µm; at +1%, 242.140 µm; at +2%, 239.766 µm (−5.234 µm bias, outside tolerance). At −2%, bias is +4.552 µm. Repeatability SD is numerically zero at all tested settings because these low-noise exposures select the same discrete FFT bins. This is estimator quantization, not perfect sensor precision.
+
+**Design decision:** Validate calibration with an independent spacer before trusting repeated gap readings. Tests verify the inverse-scale law through camera/FFT reconstruction and demonstrate repeatable but out-of-tolerance recovery. This is a deterministic scale sensitivity sweep, not a calibrated uncertainty distribution. No shot noise, clipping, nonlinear wavelength errors, drift or sub-bin fitting; simulated recovery does not establish instrument accuracy. Existing pinned OCTproZ and prysm license/commit attribution applies; no upstream code added.
+
+**Exercises**
+
+1. Add +1.5% scale error and report bias in µm against the fixed tolerance.
+2. Derive the first-order bias −245e and compare it at ±2%.
+3. Increase exposures: explain why averaging does not repair a shared ruler error.
+4. Explain why zero sample SD here cannot justify zero uncertainty.
+
+The case began December 10; weekly figure-led synthesis remains due December 16. Next validation: check a known spacer calibration on a held-out gap before the synthesis.
