@@ -12,3 +12,4 @@ export MPLCONFIGDIR="$PWD/.venv/mplconfig"
 .venv/bin/python phase_sensitivity.py
 
 .venv/bin/python noise_sensitivity.py
+.venv/bin/python scale_uncertainty.py

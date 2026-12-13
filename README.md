@@ -179,3 +179,32 @@ The annotated acquisition loop in `noise_sensitivity.py` uses seed 20261211 and 
 4. Propose a calibration-target check that could reject a plausible but incorrect gap.
 
 Weekly synthesis remains due December 16, 2026; this is a daily validation, not a new application.
+
+## Daily validation · Shared calibration uncertainty
+
+**Practical question / PhD student:** If 200 exposures agree, is the spacer gap accurate?
+
+**Predict:** Does averaging remove a 2% error in the calibrated wavenumber step?
+
+![Shared scale error versus gap bias, with true gap and fixed acceptance band](scale_uncertainty.png)
+
+**Professor:** Every exposure uses the same ruler. Averaging brightness noise cannot correct its markings. Here a 2% scale error produces about −5.23 µm gap bias, outside the fixed nominal ±3.60 µm criterion, even though the peak-bin repeatability is essentially zero. Zero scatter reflects a coarse estimator, not perfect precision.
+
+Run `.venv/bin/python scale_uncertainty.py` after setup, or `sh run_demo.sh` for the complete tested case. Allow 30 minutes; prerequisites are lab 1 and the camera-noise extension. Objective: distinguish repeatability from a shared systematic error. Change only `scale_percent` in `evaluate` and measure gap bias in µm.
+
+| Optics | Sensor acquisition | Processing | Validation |
+|---|---|---|---|
+| Same 180/425 µm surfaces in air | 1024 pixels; independent 30-count Gaussian read noise per exposure | One assumed k-step shared across 200 FFTs | Signed gap bias against 245 µm; sample SD across exposures |
+
+Let ε be the fractional assumed k-step error and g the true gap. Since z = πm/(NΔk), the continuous prediction is ĝ = g/(1+ε), with bias −gε/(1+ε). For small independent calibration uncertainty uε, first-order propagation gives ug ≈ g uε. This sweep is a bounded sensitivity study, not a probability distribution or confidence interval. The measured curve also includes the original finite-bin error: at zero scale error the recovered gap is 244.561 µm. Code comments identify the shared calibration and independent noise; `test_scale_uncertainty.py` checks the exact scaling law and a repeatable but unacceptable measurement.
+
+**Design decision:** Check the scale with an independently characterized spacer. Do not infer calibration accuracy from repeated exposures. Acceptance uses the fixed nominal depth bin, not a tolerance that expands with the erroneous scale.
+
+**Exercises**
+
+1. Predict the sign of gap bias for a −1% scale error and verify it.
+2. Estimate the calibration uncertainty needed for 1 µm gap uncertainty using ug ≈ g uε.
+3. Increase exposure count from 200 to 400. Explain why shared bias survives.
+4. Explain why bin locking can produce zero sample SD despite nonzero uncertainty.
+
+**Limits and provenance:** Same synthetic sample, exact background, ideal uniform-k sampling and original code as lab 1; existing pinned OCTproZ/prysm attribution applies. No new external implementation. No shot noise, wavelength-dependent calibration residuals, drift model, or peak interpolation. The truth-assisted tolerance is an educational validation criterion, not instrument certification. This is a daily validation within the Dec 10–16 case; the weekly synthesis is due Dec 16.
