@@ -13,3 +13,5 @@ export MPLCONFIGDIR="$PWD/.venv/mplconfig"
 
 .venv/bin/python noise_sensitivity.py
 .venv/bin/python scale_uncertainty.py
+
+.venv/bin/python spacer_validation.py

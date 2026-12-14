@@ -209,3 +209,30 @@ Let ε be the fractional assumed k-step error and g the true gap. Since z = πm/
 
 **Limits and provenance:** Same synthetic sample, exact background, ideal uniform-k sampling and original code as lab 1; existing pinned OCTproZ/prysm attribution applies. No new external implementation. No shot noise, wavelength-dependent calibration residuals, drift model, or peak interpolation. The truth-assisted tolerance is an educational validation criterion, not instrument certification. This is a daily validation within the Dec 10–16 case; the weekly synthesis is due Dec 16.
 
+
+## Daily validation · An independent spacer (Dec 14)
+
+**Practical question / prediction:** Can one known spacer repair a shared spectral-scale error on an unseen assembly? Predict whether a perfect calibration fit guarantees perfect held-out gaps.
+
+![Held-out gap errors with ground truth and acceptance band](spacer_validation.png)
+
+**PhD student:** Why measure another spacer when the repeated readings agree?
+
+**Professor:** Repeating a measurement checks consistency. A known spacer checks the ruler. But our FFT rounds each surface to a depth bin, so correcting the ruler cannot remove every rounding error.
+
+Allow 30–45 minutes after labs 1–2 and the scale-error validation. Objective: fit a scale on an independent target and assess transfer without fitting the test answers. Run `.venv/bin/python spacer_validation.py` after `sh run_demo.sh` sets up dependencies. One design knob: the stated reference-spacer error in `evaluate(reference_error_um=...)`.
+
+| Optical design | Acquisition | Processing | Validation |
+|---|---|---|---|
+| Separate 200 µm air spacer; same front surface at 180 µm | Same 1024 uniform-k pixels and source; noiseless acquisition | Multiply measured gaps by a single reference-derived factor | Hold out 125, 245, 325 and 400 µm gaps; compare to fixed ±3.60 µm tolerance |
+
+Let G be the true reference gap, g its FFT estimate and h an unknown gap estimate, all in µm. Fit c = G/g and report c h. For a continuous estimator with assumed k-step error ε, g = G/(1+ε); thus c cancels the shared scale error. With discrete peak bins, residual quantization remains. A reference certificate error δ instead multiplies all corrected values by 1+δ/G. The annotated code fits c before evaluating any held-out target; test truth is used only to score recovery.
+
+The JSON records each raw and corrected result at +2% assumed k-step error. The 245 µm assembly initially fails the one-bin tolerance; all four corrected held-out gaps pass. These are deterministic synthetic checks, not confidence intervals or instrument accuracy. Reference uncertainty, drift between spacer and assembly, wavelength nonlinearity, refractive index, dispersion, peak misassignment and real camera noise require separate validation. The calibration spacer is an additional synthetic acquisition; the original layered sample remains the 180/425 µm assembly. Existing pinned OCTproZ/prysm attribution applies; no external code was copied for this extension.
+
+1. Set the reference certificate error to +2 µm. Predict the fractional transfer error before running.
+2. Change the held-out gaps by 1 µm increments. Explain the staircase residual in physical units.
+3. Replace the 200 µm reference with a longer spacer consistently in the code. Does quantization matter less?
+4. Explain why a scale correction cannot repair incorrect surface assignment.
+
+Weekly figure-led case synthesis remains scheduled for Dec 16; this is a daily validation milestone.
