@@ -1,0 +1,30 @@
+[
+  {
+    "truth_um": 125,
+    "nominal_bias_um": 2.842170943040401e-14,
+    "worst_abs_error_um": 0.3125000000000285,
+    "margin_um": 3.2839843749999718,
+    "max_reference_bound_um": 5.754374999999953
+  },
+  {
+    "truth_um": 245,
+    "nominal_bias_um": -2.142857142857082,
+    "worst_abs_error_um": 2.749999999999939,
+    "margin_um": 0.846484375000061,
+    "max_reference_bound_um": 1.1971047794118146
+  },
+  {
+    "truth_um": 325,
+    "nominal_bias_um": -3.571428571428555,
+    "worst_abs_error_um": 4.374999999999984,
+    "margin_um": -0.7785156249999838,
+    "max_reference_bound_um": 0.015590277777787993
+  },
+  {
+    "truth_um": 400,
+    "nominal_bias_um": -3.571428571428555,
+    "worst_abs_error_um": 4.562499999999984,
+    "margin_um": -0.9660156249999838,
+    "max_reference_bound_um": 0.012640765765774048
+  }
+]

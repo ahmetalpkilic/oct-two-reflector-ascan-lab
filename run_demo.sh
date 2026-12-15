@@ -15,3 +15,5 @@ export MPLCONFIGDIR="$PWD/.venv/mplconfig"
 .venv/bin/python scale_uncertainty.py
 
 .venv/bin/python spacer_validation.py
+
+.venv/bin/python acceptance_margin.py

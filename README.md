@@ -236,3 +236,30 @@ The JSON records each raw and corrected result at +2% assumed k-step error. The 
 4. Explain why a scale correction cannot repair incorrect surface assignment.
 
 Weekly figure-led case synthesis remains scheduled for Dec 16; this is a daily validation milestone.
+
+## Daily validation · Acceptance margin (Dec 15)
+
+**Practical question / prediction:** Does a nominally passing calibrated air gap still pass when the reference spacer has a bounded certificate error? Predict which held-out gap fails first.
+
+![Acceptance margin versus reference error bound, with true gaps labeled](acceptance_margin.png)
+
+**PhD student:** All four spacers passed yesterday. Can we accept the measurement process?
+
+**Professor:** A result just inside the limit has little room for an imperfect ruler. The 400 µm target has only 0.0251 µm nominal margin. A reference error bound larger than 0.01264 µm exhausts it in this model. Passing a few ideal simulations is therefore insufficient to qualify an instrument.
+
+Allow 30–45 minutes; prerequisites: FFT depth recovery and independent-spacer validation. Objective: turn a nominal residual into a bounded acceptance budget. Run `sh run_demo.sh`, or `.venv/bin/python acceptance_margin.py` after setup. Change one knob: `budget(bound_um=0.5)`, the symmetric bound on the 200 µm reference certificate error.
+
+| Optical design | Sensor acquisition | Processing | Mathematical validation |
+|---|---|---|---|
+| Same layered assembly and independent air spacer | Same noiseless 1024-pixel uniform-k camera | Reference-derived scale and discrete FFT peak bins | Exact endpoint bound on held-out gap error; fixed ±3.596484375 µm tolerance |
+
+Let H be the nominal corrected gap, h the true held-out gap, G=200 µm the reference, and δ its certificate error. The signed error is e(δ)=H−h+(H/G)δ. For |δ|≤b and H>0, the maximum absolute error is |H−h|+(H/G)b. The margin is M=T−max|e|, with fixed tolerance T. Accept under this bounded model only if M≥0. This is an exact affine worst-case calculation, not a standard uncertainty, confidence interval or distribution. Code comments identify the sensitivity coefficient; tests compare the analytic bound with both certificate-error endpoints and check the threshold.
+
+At b=0.5 µm, worst errors for true 125/245/325/400 µm gaps are 0.3125/2.7500/4.3750/4.5625 µm. The original 245 µm assembly retains 0.8465 µm margin; the two larger held-out gaps fail. To keep all four passing in this restricted model requires b≤0.01264 µm. This is a diagnostic budget requirement, not a recommended achievable reference specification. Improve the estimator's bin quantization and revalidate across depths before choosing hardware solely from this number.
+
+1. Set b=0 and recover yesterday's nominal acceptance decision.
+2. Predict the 400 µm target's margin at b=0.1 µm, then verify.
+3. Derive each target's maximum b and explain why the largest gap limits this set.
+4. Explain why adding camera noise or scale drift requires a new budget rather than reusing this guarantee.
+
+Limits: only bounded reference error is added; quantization residuals are fixed at these four synthetic depths. No drift, shot/read noise, dispersion, refractive-index uncertainty or peak misassignment is budgeted here. This does not establish instrument accuracy. Existing pinned OCTproZ/prysm license and commit attribution applies; this extension is original code with no new external implementation. Weekly synthesis remains due Dec 16.
