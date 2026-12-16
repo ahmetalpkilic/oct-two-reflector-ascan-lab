@@ -2,7 +2,6 @@
 
 **Weekly synthesis published December 16:** [Results, acceptance decision and limitations](WEEKLY_REPORT.md).
 
-**Weekly investigation released December 16:** [Results, engineering decision and limitations](WEEKLY_REPORT.md).
 **Weekly case · Inspect an assembled lens stack.** An assembly engineer needs the air gap between two facing surfaces after the spacer is installed. Low-coherence interferometry can measure internal air gaps through a lens assembly. Here we isolate just those two surfaces at normal incidence. [Published lens-stack measurements](https://www.nature.com/articles/s41598-019-53369-x)
 
 **Bench question:** Can we recover a synthetic 245 µm gap within one depth bin (3.60 µm)? Subtract the two detected surface positions: 424.39 − 179.82 ≈ **244.56 µm** (difference computed before rounding). The smaller peak near 245 µm comes from interference between those surfaces. In a real stack, use the expected interface order and an independently measured reference spacer to check the assignment and calibrate the scale.
