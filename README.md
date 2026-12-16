@@ -1,4 +1,8 @@
 # Two mirrors, one camera spectrum
+
+**Weekly synthesis published December 16:** [Results, acceptance decision and limitations](WEEKLY_REPORT.md).
+
+**Weekly investigation released December 16:** [Results, engineering decision and limitations](WEEKLY_REPORT.md).
 **Weekly case · Inspect an assembled lens stack.** An assembly engineer needs the air gap between two facing surfaces after the spacer is installed. Low-coherence interferometry can measure internal air gaps through a lens assembly. Here we isolate just those two surfaces at normal incidence. [Published lens-stack measurements](https://www.nature.com/articles/s41598-019-53369-x)
 
 **Bench question:** Can we recover a synthetic 245 µm gap within one depth bin (3.60 µm)? Subtract the two detected surface positions: 424.39 − 179.82 ≈ **244.56 µm** (difference computed before rounding). The smaller peak near 245 µm comes from interference between those surfaces. In a real stack, use the expected interface order and an independently measured reference spacer to check the assignment and calibrate the scale.
@@ -110,7 +114,7 @@ Run `sh run_demo.sh` or, after setup, `.venv/bin/python bandwidth.py`. The sweep
 
 ## Weekly case milestones
 
-Case start: **Dec 10, 2026, America/Los_Angeles**. One repository for Dec 10–16; these four independently runnable experiments form the bounded OCT series. Early repeated runs completed the experimental sequence on the first local day. Remaining daily work should validate sensitivity and consolidate this case, rather than start another application early. Weekly figure-led synthesis is due **Dec 16**, with results, best-supported approach, limitations and a professor answer; it is not yet released.
+Case start: **Dec 10, 2026, America/Los_Angeles**. One repository for Dec 10–16; these four independently runnable experiments form the bounded OCT series. Early repeated runs completed the experimental sequence on the first local day. Remaining daily work should validate sensitivity and consolidate this case, rather than start another application early. The [weekly figure-led synthesis](WEEKLY_REPORT.md) was released **Dec 16**, with results, best-supported approach, limitations and a professor answer.
 
 Failure mechanisms explored: wrong k scale, nonuniform k sampling, insufficient bandwidth, and lateral pupil aberration. Candidate remedies: wavelength calibration, k-linearization, a broader source and ideal pupil correction. Primary acceptance remains recovery of the 245 µm gap within one native 3.60 µm depth bin; the 10 µm bandwidth stress test and 12 µm lateral target are explicit variations of the layered sample.
 
